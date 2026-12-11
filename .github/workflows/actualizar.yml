@@ -21,8 +21,9 @@ jobs:
       - name: Descargar y convertir el fichero de la DGT
         run: |
           curl -sSfL --retry 3 https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml -o radares.xml
-          node radares.js radares.xml radares.json
-          rm radares.xml
+          curl -sSfL --retry 3 https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/tramos_invive/content.xml -o zonas.xml
+          node radares.js radares.json radares.xml zonas.xml
+          rm radares.xml zonas.xml
 
       - name: Guardar la lista nueva
         run: |
