@@ -1,0 +1,33 @@
+name: Actualizar radares DGT
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"     # todos los lunes a las 4:17 (hora UTC)
+  workflow_dispatch:          # botón "Run workflow" para lanzarlo a mano
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Descargar y convertir el fichero de la DGT
+        run: |
+          curl -sSfL --retry 3 https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml -o radares.xml
+          node radares.js radares.xml radares.json
+          rm radares.xml
+
+      - name: Guardar la lista nueva
+        run: |
+          git config user.name "radares-bot"
+          git config user.email "radares-bot@users.noreply.github.com"
+          git add radares.json
+          git commit -m "Radares DGT $(date +%F)" || echo "Sin cambios"
+          git push
